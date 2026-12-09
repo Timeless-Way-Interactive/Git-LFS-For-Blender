@@ -194,13 +194,15 @@ def register():
     for name, handler in _handlers:
         getattr(bpy.app.handlers, name).append(handler)
     _executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="git-lfs")
-    _refresh_current_file()
+    # Blender restricts bpy.data during register(). Refresh after startup returns.
+    bpy.app.timers.register(_refresh_current_file)
 
 
 def unregister():
     global _executor, _pending
-    if bpy.app.timers.is_registered(_finish_request):
-        bpy.app.timers.unregister(_finish_request)
+    for timer in (_refresh_current_file, _finish_request):
+        if bpy.app.timers.is_registered(timer):
+            bpy.app.timers.unregister(timer)
     _executor.shutdown(wait=False, cancel_futures=True)
     _executor, _pending = None, None
     _set_status("", None)

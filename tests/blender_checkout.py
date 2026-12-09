@@ -10,6 +10,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import addon_utils
 import bpy
 
 
@@ -93,16 +94,13 @@ def finish_request(addon):
 def main():
     assert bpy.app.online_access, "Pass --online-mode to Blender."
     if "--bundled" in sys.argv:
-        import addon_utils
-
         module = "bl_ext.system.git_lfs_for_blender"
         assert addon_utils.check(module) == (True, True), "Extension did not start by default"
         addon = sys.modules[module]
     else:
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        import git_lfs_for_blender as addon
-
-        addon.register()
+        addon = addon_utils.enable("git_lfs_for_blender")
+        assert addon is not None, "Could not enable the add-on"
 
     with tempfile.TemporaryDirectory() as directory, ThreadingHTTPServer(("127.0.0.1", 0), Locks) as server:
         server.locks, server.next_id, server.offline = {}, 1, False
