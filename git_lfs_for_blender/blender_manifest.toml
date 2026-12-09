@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+id = "git_lfs_for_blender"
+version = "1.0.0"
+name = "Git LFS for Blender"
+tagline = "Check out Blender files exclusively with Git LFS"
+maintainer = "Timeless Way Interactive"
+type = "add-on"
+website = "https://github.com/Timeless-Way-Interactive/Git-LFS-For-Blender"
+blender_version_min = "4.5.0"
+license = ["SPDX:MIT"]
+
+[permissions]
+files = "Inspect Git worktrees and update lockable file permissions"
+network = "Verify, acquire, and release locks on the Git LFS remote"
